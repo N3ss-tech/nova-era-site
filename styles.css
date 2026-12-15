@@ -77,3 +77,8 @@ body{background:#080808;color:#FFFFFF}
 .brand-mark{position:relative;display:block;flex:0 0 25px;width:25px;height:25px;background:linear-gradient(180deg,#6fa83b 0 30%,#79512e 30% 100%);border:2px solid #342719;box-shadow:inset 0 0 0 2px #ffffff20,3px 3px 0 #0009;transform:none;image-rendering:pixelated}
 .brand-mark:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#9bce55 0 28%,#75af3b 28% 72%,#4c852b 72%);border-bottom:1px solid #3d6d25}
 .brand-mark span{display:none}
+
+/* Ajustes de compatibilidade para posicionamento em navegadores mobile */
+.crown-wrap{top:calc(50% - var(--cube-size) + 20px);transform:translateX(-50%)}
+.cube-shadow{bottom:24%;width:clamp(220px,27vw,330px)}
+@media(max-width:650px){.crown-wrap{top:calc(50% - var(--cube-size) + 15px)}.cube-shadow{bottom:16%;width:clamp(190px,62vw,250px)}}
