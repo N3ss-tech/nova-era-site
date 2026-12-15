@@ -38,4 +38,18 @@ menuToggle.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   menuToggle.setAttribute("aria-expanded", String(open));
 });
-nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); }));
+
+// Reveals discretos ao entrar na área visível; sem bibliotecas externas.
+document.documentElement.classList.add("reveal-ready");
+document.querySelectorAll(".section-kicker, .intro-grid, .feature-card, .store-heading, .store-notice, .catalog-empty, .event-row, .rules-copy, .final-cta h2").forEach((el, index) => {
+  el.classList.add("reveal");
+  el.style.transitionDelay = `${(index % 3) * 80}ms`;
+});
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add("is-visible"); revealObserver.unobserve(entry.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+} else { document.querySelectorAll(".reveal").forEach(el => el.classList.add("is-visible")); }
+
