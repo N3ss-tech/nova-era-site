@@ -29,3 +29,51 @@ body{background:#080808;color:#FFFFFF}
 .site-footer .footer-contact a,.site-footer>a:last-child{color:#D4AF37;text-decoration:none}
 .site-footer .footer-contact a:hover,.site-footer>a:last-child:hover{color:#FFFFFF}
 @media(max-width:650px){.site-footer{align-items:flex-start;flex-direction:column;gap:18px}.site-footer>span{order:4;width:100%}.site-footer .footer-contact{flex-direction:column;gap:14px}}
+
+
+/* HERO MINECRAFT — cubo 3D de grama com coroa */
+.hero-voxel-grid{position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#d4af3714 1px,transparent 1px),linear-gradient(90deg,#d4af3714 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,transparent,#000 55%,#000)}
+.block-scene{--cube-size:clamp(176px,20vw,244px);position:absolute;z-index:1;right:3.5%;top:5%;width:49%;height:90%;max-width:690px;perspective:1100px;isolation:isolate}
+.minecraft-cube{position:absolute;left:50%;top:50%;width:var(--cube-size);height:var(--cube-size);transform-style:preserve-3d;animation:grassCubeSpin 19s linear infinite;filter:drop-shadow(0 26px 28px #0009)}
+.cube-face{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border:2px solid #293d1c;backface-visibility:visible;background-color:#76502c;background-image:repeating-linear-gradient(0deg,transparent 0 23px,#4c321c38 24px 26px),repeating-linear-gradient(90deg,transparent 0 23px,#4c321c35 24px 26px),linear-gradient(135deg,#89603a,#5c3d23)}
+.cube-face:before{content:"";position:absolute;inset:0 0 auto;height:22%;background:repeating-linear-gradient(90deg,#4d8b2a 0 18px,#67a638 18px 36px,#548e2b 36px 54px);border-bottom:7px solid #3b7024;box-shadow:inset 0 5px 0 #9acb4f}
+.cube-face:after{content:"";position:absolute;inset:22% 0 0;opacity:.38;background-image:radial-gradient(#c18c50 1.5px,transparent 2px),radial-gradient(#392719 1px,transparent 2px);background-position:5px 8px,17px 19px;background-size:27px 27px}
+.cube-front{transform:translateZ(calc(var(--cube-size)/2))}
+.cube-back{transform:rotateY(180deg) translateZ(calc(var(--cube-size)/2))}
+.cube-right{transform:rotateY(90deg) translateZ(calc(var(--cube-size)/2))}
+.cube-left{transform:rotateY(-90deg) translateZ(calc(var(--cube-size)/2))}
+.cube-top{transform:rotateX(90deg) translateZ(calc(var(--cube-size)/2));background-color:#5b982e;background-image:repeating-linear-gradient(0deg,transparent 0 22px,#3b70243d 23px 25px),repeating-linear-gradient(90deg,transparent 0 22px,#3b70243d 23px 25px),linear-gradient(135deg,#80ba3e,#4e872a)}
+.cube-top:before{inset:0;background:linear-gradient(90deg,transparent 0 18%,#9acb4c 18% 22%,transparent 22% 58%,#3c7624 58% 63%,transparent 63%),linear-gradient(0deg,transparent 0 42%,#3f7926 42% 47%,transparent 47%);height:100%;border:0;opacity:.65}
+.cube-top:after{inset:0;background:linear-gradient(90deg,transparent 0 30%,#2e6424 30% 36%,transparent 36% 76%,#a3ce54 76% 82%,transparent 82%),linear-gradient(0deg,transparent 0 16%,#a3ce54 16% 22%,transparent 22% 70%,#2f6924 70% 77%,transparent 77%);opacity:.7}
+.cube-bottom{transform:rotateX(-90deg) translateZ(calc(var(--cube-size)/2));background:#49301e}
+.cube-bottom:before,.cube-bottom:after{display:none}
+.crown-wrap{position:absolute;z-index:4;left:50%;top:calc(50% - var(--cube-size)*.88);width:clamp(82px,10vw,126px);filter:drop-shadow(0 8px 14px #e5b84866);animation:crownHover 3.5s ease-in-out infinite}
+.crown-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.cube-shadow{position:absolute;left:50%;bottom:calc(50% - var(--cube-size)*.72);width:calc(var(--cube-size)*1.35);height:35px;transform:translateX(-50%);border-radius:50%;background:#000b;filter:blur(17px)}
+.voxel-spark{position:absolute;width:10px;height:10px;background:#d4af37;box-shadow:0 0 16px #d4af37;transform:rotate(45deg);animation:sparkFloat 3s ease-in-out infinite}
+.spark-one{top:25%;left:17%}.spark-two{top:37%;right:13%;width:7px;height:7px;animation-delay:-1s}.spark-three{bottom:25%;right:23%;width:5px;height:5px;animation-delay:-2s}
+.block-scene-caption{position:absolute;left:13%;right:13%;bottom:8%;display:flex;justify-content:space-between;color:#b99b5d;font-size:8px;font-weight:800;letter-spacing:2px}
+.biome-strip{padding:17px 7%;border-block:1px solid #ffffff1c;background:#11110e}
+.biome-strip-inner{max-width:1120px;margin:auto;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.biome-chip{display:flex;align-items:center;gap:10px;color:#c9c1ae;font:800 9px Inter,sans-serif;letter-spacing:1.1px}
+.voxel-swatch{display:block;width:17px;height:17px;border:2px solid #17130e;box-shadow:2px 2px 0 #0008}
+.swatch-grass{background:linear-gradient(#70a83a 0 38%,#76502c 38%)}
+.swatch-stone{background:repeating-linear-gradient(0deg,#888 0 5px,#656565 5px 9px)}
+.swatch-gold{background:repeating-linear-gradient(90deg,#d4af37 0 5px,#9b721f 5px 9px)}
+.swatch-ore{background:linear-gradient(135deg,#526f73 0 35%,#7bd9d1 35% 52%,#354b50 52% 70%,#8ee8d9 70%)}
+.feature-card{background-image:linear-gradient(135deg,#ffffff05 1px,transparent 1px);background-size:8px 8px}
+.feature-card:hover{border-top:2px solid var(--gold)}
+.product-art{image-rendering:pixelated}
+.product-art:before{border-style:dashed}
+.event-row:hover{background:linear-gradient(90deg,#d4af370c,transparent)}
+@keyframes grassCubeSpin{0%{transform:translate(-50%,-50%) rotateX(-20deg) rotateY(0deg)}100%{transform:translate(-50%,-50%) rotateX(-20deg) rotateY(360deg)}}
+@keyframes crownHover{0%,100%{transform:translate(-50%,0) translateY(0) rotate(-2deg)}50%{transform:translate(-50%,0) translateY(-12px) rotate(2deg)}}
+@keyframes sparkFloat{0%,100%{translate:0 0;opacity:.45}50%{translate:0 -13px;opacity:1}}
+@media(max-width:900px){.block-scene{right:-5%;width:53%;opacity:.95}.block-scene-caption{left:5%;right:5%}}
+@media(max-width:650px){.block-scene{--cube-size:clamp(158px,49vw,192px);top:390px;right:-8%;width:100%;height:365px;opacity:.9}.crown-wrap{width:85px;top:calc(50% - var(--cube-size)*.88)}.block-scene-caption{bottom:1%;left:8%;right:8%;font-size:7px}.biome-strip{padding:15px 7%}.biome-strip-inner{display:grid;grid-template-columns:1fr 1fr;gap:15px}.biome-chip{font-size:8px}.hero-voxel-grid{background-size:30px 30px}}
+@media(prefers-reduced-motion:reduce){.minecraft-cube,.crown-wrap,.voxel-spark{animation:none!important}.minecraft-cube{transform:translate(-50%,-50%) rotateX(-20deg) rotateY(-25deg)}html{scroll-behavior:auto}}
+
+/* Marca em formato de mini bloco de grama */
+.brand-mark{position:relative;display:block;flex:0 0 25px;width:25px;height:25px;background:linear-gradient(180deg,#6fa83b 0 30%,#79512e 30% 100%);border:2px solid #342719;box-shadow:inset 0 0 0 2px #ffffff20,3px 3px 0 #0009;transform:none;image-rendering:pixelated}
+.brand-mark:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#9bce55 0 28%,#75af3b 28% 72%,#4c852b 72%);border-bottom:1px solid #3d6d25}
+.brand-mark span{display:none}
