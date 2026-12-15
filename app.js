@@ -1,7 +1,9 @@
 // Nova Era — personalize estes dados antes de publicar.
 const CONFIG = {
   serverIp: "SEU-IP-AQUI",
-  discordUrl: "https://discord.gg/SEU-CONVITE",
+  discordUrl: "https://discord.gg/wvgmBaxAJ",
+  supportEmail: "nicolascorreadasilva15@gmail.com",
+  whatsappUrl: "https://wa.me/5535991075208",
   storeUrl: "https://SUA-LOJA.craftingstore.net",
   serverStatus: "SERVIDOR EM PREPARAÇÃO"
 };
@@ -25,6 +27,7 @@ document.getElementById("copyIp").addEventListener("click", copyIp);
 document.getElementById("copyIpBottom").addEventListener("click", copyIp);
 document.getElementById("serverStatus").textContent = CONFIG.serverStatus;
 document.getElementById("discordLink").href = CONFIG.discordUrl;
+document.getElementById("discordLink").setAttribute("aria-label", "Entrar no Discord da Nova Era e abrir um ticket de suporte");
 document.querySelectorAll(".buy-button").forEach(button => button.addEventListener("click", () => {
   if (!CONFIG.storeUrl.includes("SUA-LOJA")) window.open(CONFIG.storeUrl, "_blank", "noopener");
   else notify("A loja será conectada após criar sua conta CraftingStore.");
