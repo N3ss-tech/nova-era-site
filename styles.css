@@ -72,3 +72,8 @@ body{background:#080808;color:#FFFFFF}
 @media(max-width:900px){.block-scene{right:-5%;width:53%;opacity:.95}.block-scene-caption{left:5%;right:5%}}
 @media(max-width:650px){.block-scene{--cube-size:clamp(158px,49vw,192px);top:390px;right:-8%;width:100%;height:365px;opacity:.9}.crown-wrap{width:85px;top:calc(50% - var(--cube-size)*.88)}.block-scene-caption{bottom:1%;left:8%;right:8%;font-size:7px}.biome-strip{padding:15px 7%}.biome-strip-inner{display:grid;grid-template-columns:1fr 1fr;gap:15px}.biome-chip{font-size:8px}.hero-voxel-grid{background-size:30px 30px}}
 @media(prefers-reduced-motion:reduce){.minecraft-cube,.crown-wrap,.voxel-spark{animation:none!important}.minecraft-cube{transform:translate(-50%,-50%) rotateX(-20deg) rotateY(-25deg)}html{scroll-behavior:auto}}
+
+/* Marca em formato de mini bloco de grama */
+.brand-mark{position:relative;display:block;flex:0 0 25px;width:25px;height:25px;background:linear-gradient(180deg,#6fa83b 0 30%,#79512e 30% 100%);border:2px solid #342719;box-shadow:inset 0 0 0 2px #ffffff20,3px 3px 0 #0009;transform:none;image-rendering:pixelated}
+.brand-mark:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#9bce55 0 28%,#75af3b 28% 72%,#4c852b 72%);border-bottom:1px solid #3d6d25}
+.brand-mark span{display:none}
