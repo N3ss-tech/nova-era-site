@@ -48,7 +48,7 @@ README.md
 
 ## Comandos
 
-Requisitos: Node.js 20 ou mais recente (testado com Node 24) e npm. O Python 3 só é necessário para `npm run serve`.
+Requisitos: Node.js 22.19 ou mais recente (exigido pelo Wrangler 4.175.0; testado com Node 24) e npm. O Python 3 só é necessário para `npm run serve`.
 
 ```bash
 npm install          # instala o Wrangler fixado no package-lock.json
