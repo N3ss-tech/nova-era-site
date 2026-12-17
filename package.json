@@ -1,0 +1,10 @@
+{
+  "name": "nova-era-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Site oficial da Nova Era — HTML, CSS e JavaScript puro com Three.js e GSAP em versões fixadas via CDN.",
+  "scripts": {
+    "serve": "python3 tests/serve.py"
+  }
+}
