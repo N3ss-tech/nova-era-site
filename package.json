@@ -5,6 +5,12 @@
   "type": "module",
   "description": "Site oficial da Nova Era — HTML, CSS e JavaScript puro com Three.js e GSAP em versões fixadas via CDN.",
   "scripts": {
-    "serve": "python3 tests/serve.py"
+    "dev": "wrangler dev",
+    "preview": "wrangler dev --ip 0.0.0.0 --port 8787",
+    "serve": "python3 tests/serve.py",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
   }
 }

@@ -9,7 +9,7 @@
  *   { online, players, maxPlayers, version, ip }.
  * - SERVER_IP: endereço público, usado quando a fonte não devolve "ip".
  *
- * Sem SERVER_STATUS_URL, a resposta é always { configured: false }.
+ * Sem SERVER_STATUS_URL, a resposta é sempre { configured: false }.
  */
 
 const JSON_HEADERS = {
@@ -18,6 +18,10 @@ const JSON_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer"
 };
+
+const UPSTREAM_TIMEOUT_MS = 3500;
+const MAX_RESPONSE_BYTES = 64 * 1024;
+const NUMERIC_STRING = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -31,7 +35,16 @@ function text(value, max = 120) {
 }
 
 function count(value) {
-  const number = Number(value);
+  let number;
+  if (typeof value === "number") {
+    number = value;
+  } else if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed === "" || !NUMERIC_STRING.test(trimmed)) return null;
+    number = Number(trimmed);
+  } else {
+    return null;
+  }
   return Number.isFinite(number) && number >= 0 ? Math.floor(number) : null;
 }
 
@@ -47,14 +60,71 @@ function pending(extra = {}) {
   };
 }
 
+function unavailable() {
+  return json({ ...pending({ configured: true }), error: "status_unavailable" }, 502);
+}
+
+async function readJsonLimited(response, maxBytes) {
+  const declared = response.headers.get("content-length");
+  if (declared !== null && Number(declared) > maxBytes) {
+    throw new Error("too_large");
+  }
+  if (!response.body) throw new Error("empty_body");
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          /* ignora falha ao cancelar */
+        }
+        throw new Error("too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      /* ignora */
+    }
+  }
+
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(new TextDecoder("utf-8", { fatal: false }).decode(merged));
+  } catch {
+    throw new Error("invalid_json");
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("invalid_json");
+  }
+  return parsed;
+}
+
 async function readStatus(env) {
   const source = text(env.SERVER_STATUS_URL, 500);
   if (!source) return pending();
 
-  let upstream;
   try {
     const url = new URL(source);
-    if (url.protocol !== "https:") throw new Error("invalid_protocol");
+    if (url.protocol !== "https:") return pending({ unavailable: true });
   } catch {
     return pending({ unavailable: true });
   }
@@ -62,25 +132,33 @@ async function readStatus(env) {
   try {
     const response = await fetch(source, {
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       cf: { cacheTtl: 60, cacheEverything: true }
     });
-    if (!response.ok) return json({ ...pending({ configured: true }), error: "status_unavailable" }, 502);
 
-    const data = await response.json();
-    const ip = text(env.SERVER_IP, 253) || text(data?.ip, 253);
-    const version = text(data?.version, 60);
+    if (!response.ok) {
+      try {
+        await response.body?.cancel();
+      } catch {
+        /* ignora */
+      }
+      return unavailable();
+    }
+
+    const data = await readJsonLimited(response, MAX_RESPONSE_BYTES);
+    const ip = text(env.SERVER_IP, 253) || text(data.ip, 253);
+    const version = text(data.version, 60);
 
     return {
       configured: true,
-      online: typeof data?.online === "boolean" ? data.online : null,
-      players: count(data?.players),
-      maxPlayers: count(data?.maxPlayers),
+      online: typeof data.online === "boolean" ? data.online : null,
+      players: count(data.players),
+      maxPlayers: count(data.maxPlayers),
       version: version || null,
       ip: ip || null
     };
   } catch {
-    return json({ ...pending({ configured: true }), error: "status_unavailable" }, 502);
+    return unavailable();
   }
 }
 
