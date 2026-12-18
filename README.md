@@ -74,7 +74,7 @@ O site **não** tem backend, banco de dados, login, formulários, checkout, cook
 Requisitos: Node.js 20+ (testado com Node 24) e npm.
 
 ```bash
-npm install
+npm ci             # instala exatamente as versões do package-lock.json
 npm run dev        # servidor de desenvolvimento em http://localhost:3002
 npm run build      # gera dist/
 npm run preview    # pré-visualiza o build (Astro)
@@ -187,7 +187,7 @@ O Cloudflare está conectado ao Freebuff, mas a conexão MCP tem **somente leitu
 
 1. No painel do Cloudflare: **My Profile → API Tokens → Create Token → Create Custom Token**.
 2. Permissões: **Account → Cloudflare Pages → Edit**. Recursos: a conta do proprietário.
-3. Salve o token no Freebuff em **Settings → Project settings → Secrets** com o nome `CLOUDFLARE_API_TOKEN`.
+3. Salve o token no Freebuff em **Settings → Project settings → Secrets** com o nome `CLOUDFLARE_API_TOKEN`. Se o token tiver acesso a mais de uma conta Cloudflare, salve também `CLOUDFLARE_ACCOUNT_ID` (`5576c0ebdf299567fe672b7763483a67`); com uma conta só, ele é opcional.
 4. Na próxima mensagem, o deploy é feito com:
 
 ```bash
@@ -198,7 +198,7 @@ O script `scripts/deploy-cloudflare.sh` compila o site, cria o projeto `nova-era
 
 ### Opção B — GitHub Actions
 
-O workflow `.github/workflows/deploy-cloudflare.yml` compila e publica a cada push na branch `reconstrucao/nova-era-2026`. Para ativá-lo, cadastre em **GitHub → Settings → Secrets and variables → Actions**:
+O workflow `.github/workflows/deploy-cloudflare.yml` compila e publica a cada push na branch `reconstrucao/nova-era-2026`. Ele instala as dependências com `npm ci` a partir do `package-lock.json` versionado e usa o cache npm do `actions/setup-node`. Para ativá-lo, cadastre em **GitHub → Settings → Secrets and variables → Actions**:
 
 - `CLOUDFLARE_API_TOKEN` (token com Cloudflare Pages: Edit)
 - `CLOUDFLARE_ACCOUNT_ID` (`5576c0ebdf299567fe672b7763483a67`)

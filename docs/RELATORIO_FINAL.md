@@ -41,12 +41,13 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 ## 4. Decisões técnicas
 
 - **Astro 7.5.2 + TypeScript**, saída estática, sem framework de UI.
-- **CSS global único** (25,6 KB) com tokens; **JS vanilla** (4,2 KB) em `public/scripts/main.js` para permitir CSP `script-src 'self'` sem `unsafe-inline`.
+- **CSS global único** (25,9 KB) com tokens; **JS vanilla** (4,2 KB) em `public/scripts/main.js` para permitir CSP `script-src 'self'` sem `unsafe-inline`.
 - **Fontes auto-hospedadas** em woff2 (69,7 KB no total), subset latino, `font-display: swap`.
 - **Ativos derivados gerados no build:** fontes copiadas dos pacotes npm (`scripts/sync-fonts.mjs`), SVGs da marca (`scripts/generate-brand-assets.mjs`, com SVGO) e `og-image.jpg`/`apple-touch-icon.png` (`scripts/generate-og.mjs`). Nada disso é versionado; `prebuild`/`predev` recriam o que faltar (`scripts/ensure-assets.mjs`).
 - **Testes com fixture compartilhada** (`tests/fixtures.ts`) porque fechar o `BrowserContext` derruba o Chromium headless neste ambiente; fechar apenas a página é seguro.
 - **Servidor local com os mesmos headers de produção** (`scripts/serve-dist.mjs`) para testar CSP e cabeçalhos antes do deploy.
-- **Deploy por Direct Upload** com Wrangler (`wrangler@4`), sem integração Git no Cloudflare, para manter o custo R$ 0 e o controle da branch.
+- **Instalação reproduzível:** `package-lock.json` (lockfile v3, 373 pacotes) versionado; o workflow usa `npm ci` com o cache npm do `actions/setup-node`; o script de deploy fixa `wrangler@4.176.0` e aceita `CLOUDFLARE_ACCOUNT_ID` (opcional quando o token vê uma conta só).
+- **Deploy por Direct Upload** com Wrangler (`wrangler@4.176.0`), sem integração Git no Cloudflare, para manter o custo R$ 0 e o controle da branch.
 - **Sem backend, banco, cookies, analytics ou terceiros.**
 
 ## 5. O que foi testado e resultados reais
@@ -55,6 +56,7 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 
 | Verificação | Resultado |
 | --- | --- |
+| `npm ci` (instalação limpa, sem `node_modules`) | 282 pacotes instalados a partir do `package-lock.json`; `npm ls --all` sem dependências faltando ou sobrando |
 | `npm run build` | 9 páginas geradas, `dist/` com 22 arquivos e 299 KB no total (tamanho real dos arquivos) |
 | `npx astro check` | 0 erros, 0 avisos, 3 dicas |
 
@@ -74,7 +76,7 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 - acessibilidade com axe-core (WCAG 2.1 AA + boas práticas) em 9 páginas × 2 viewports (desktop e mobile): **0 violações críticas ou sérias**;
 - segurança: CSP e cabeçalhos presentes, ausência de scripts inline executáveis e de manipuladores `on*`, ausência de cookies/armazenamento local, nenhuma requisição a terceiros;
 - sitemap, `robots.txt`, links internos e página 404;
-- peso da página inicial: 7 requisições, 208,5 KB no total, JS 4,2 KB, fontes locais.
+- peso da página inicial: 7 requisições, 151,9 KB no total, JS 4,2 KB, fontes locais.
 
 > Observação: em uma execução intermediária, 9 testes de acessibilidade falharam em conjunto; a causa foi pressão de memória do ambiente (4 GB, sem swap) enquanto outro Chromium do Lighthouse estava ativo. A suíte de acessibilidade isolada passou 18/18 e a suíte completa passou 60/60 em seguida.
 
@@ -82,11 +84,11 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 
 | Página | Requisições | Total | JS | CSS | Fontes | Imagem | FCP | LCP | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` | 7 | 208,5 KB | 4,2 KB | 25,6 KB | 69,7 KB | 89,3 KB | 244 ms | 244 ms | 0,0000 |
-| `/loja` | 5 | 116,5 KB | 4,2 KB | 25,6 KB | 69,7 KB | 0 KB | 84 ms | 84 ms | 0,0000 |
-| `/termos` | 5 | 112,9 KB | 4,2 KB | 25,6 KB | 69,7 KB | 0 KB | 72 ms | 72 ms | 0,0000 |
+| `/` | 7 | 151,9 KB | 4,2 KB | 25,9 KB | 69,7 KB | 32,2 KB | 260 ms | 260 ms | 0,0000 |
+| `/loja` | 5 | 117,2 KB | 4,2 KB | 25,9 KB | 69,7 KB | 0 KB | 136 ms | 136 ms | 0,0000 |
+| `/termos` | 5 | 113,4 KB | 4,2 KB | 25,9 KB | 69,7 KB | 0 KB | 120 ms | 120 ms | 0,0000 |
 
-São medições locais (TTFB de 3–6 ms), não de rede real. Ainda não há medição de produção nem Lighthouse (ver item 7).
+Medições feitas em instalação limpa (`npm ci` a partir do `package-lock.json`), TTFB de 4–19 ms; não são de rede real. Ainda não há medição de produção nem Lighthouse (ver item 7).
 
 ### Revisão visual
 
@@ -115,7 +117,7 @@ Capturas em 1366, 768 e 390 px (`.preview/*.png`, geradas por `scripts/screensho
 
 ## 8. Pendências do proprietário
 
-Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](docs/CHECKLIST_PROPRIETARIO.md). Resumo:
+Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](CHECKLIST_PROPRIETARIO.md). Resumo:
 
 - **Antes de divulgar o IP:** IP, porta (se diferente de 25565), confirmação da versão 1.20.1, status real, convite permanente do Discord, link direto de tickets (se houver).
 - **Antes de ativar a loja:** revisão das regras de monetização da Mojang/Microsoft, nome legal/CNPJ/endereço do responsável, e-mail de contato para compras, provedor de pagamento, checkout, forma de entrega, preços e benefícios finais, política de reembolso.
@@ -135,7 +137,7 @@ Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](docs/CHECKLIST_PROPRIETARIO
 
 - **Conteúdo pendente:** IP, versão, status, regras, preços e dados legais são estados provisórios e precisam de confirmação do proprietário.
 - **Documentos legais:** foram redigidos com cuidado e base em fontes oficiais (LGPD, CDC, ANPD), mas não substituem revisão jurídica.
-- **Dependências de build:** `npm audit` aponta 4 avisos moderados em dependências transitivas de build do Astro (`svgo`, `css-select`, `css-what`); não afetam o site publicado e serão resolvidos quando o Astro atualizar.
+- **Dependências de build:** `npm audit` aponta 4 avisos moderados, todos causados por `css-what@7.0.0` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff) e propagados para `css-select@6.0.0`, `svgo@4.1.0` e `astro@7.5.2`. É código de build, não vai para o navegador e só processa arquivos do próprio repositório. Não há correção dentro das faixas declaradas: `svgo@4.1.0` e `css-select@6.0.0` (últimas versões) pedem `css-what@^7.0.0`; a corrigida (`css-what@8.1.0`) é ESM-only e depende de atualização do `svgo` (`svg/svgo#2349`). O “fix” do npm seria downgrade de versão principal (Astro 5.15.9 / svgo 3.0.3), não aplicado; `overrides` para forçar `css-what@8.1.0` foi descartado por risco de quebrar o `svgo`. Revisar quando o `svgo` atualizar.
 - **Convite do Discord:** o convite atual expira em 13/01/2027; sem o convite permanente, os botões deixarão de funcionar após essa data.
 - **Segurança futura:** a loja e qualquer formulário exigirão validação no servidor, proteção contra abuso e revisão de privacidade antes de entrar no ar.
 - **Sem monitoramento:** não há Sentry nem analytics; erros em produção só serão percebidos por relato de usuários ou testes.
@@ -188,7 +190,7 @@ Depois de editar: `npm run build`, `npm test` e `npm run deploy`.
 - [x] Fontes auto-hospedadas em woff2 com `font-display: swap` e `preload`.
 - [x] Imagens com dimensões explícitas; ilustração em SVG.
 - [x] Cache longo para assets com hash (`_headers`).
-- [x] CLS 0,0000 nas três páginas medidas; home com 208,5 KB e 7 requisições.
+- [x] CLS 0,0000 nas três páginas medidas; home com 151,9 KB e 7 requisições.
 - [ ] Medição em produção com Lighthouse/PageSpeed Insights (após deploy).
 
 ## 16. Próximos passos recomendados

@@ -45,7 +45,8 @@ Alternativa sem o Freebuff: cadastrar `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOU
 - Servidor local: `node scripts/serve-dist.mjs 4321` (aplica os headers de `public/_headers`). Log em `.preview/server.log`.
 - **Não usar `pkill -f "serve-dist.mjs 4321"`** no terminal: o padrão casa com a própria linha de comando e mata o shell. Encerrar pelo PID obtido com `ss -ltnp` ou `ps`.
 - Lighthouse não conecta ao Chrome neste sandbox; usar `npm run perf` para medições locais e rodar Lighthouse após o deploy.
-- `npm audit`: 4 avisos moderados em dependências transitivas de build do Astro (`svgo`, `css-select`, `css-what`). Não rodar `npm audit fix --force` (faria downgrade do Astro).
+- `npm audit`: 4 avisos moderados, todos de `css-what@7.0.0` (build, entrada confiável) propagados a `css-select`, `svgo` e `astro`. Sem correção nas faixas atuais; a corrigida (`css-what@8.1.0`) é ESM-only e depende de atualização do `svgo`. Não rodar `npm audit fix --force` (faria downgrade do Astro). Detalhes em `docs/SEGURANCA.md`.
+- `package-lock.json` (v3) versionado; instalação reproduzível com `npm ci` (local e no workflow).
 
 ## Pendências do proprietário
 
