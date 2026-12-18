@@ -41,17 +41,19 @@ O site **não** tem backend, banco de dados, login, formulários, checkout, cook
 
 ```text
 ├── public/
-│   ├── brand/               # coroa (marca) e ilustração voxel do hero
-│   ├── fonts/               # fontes woff2 auto-hospedadas
+│   ├── brand/               # coroa (marca) e ilustração voxel do hero (gerada no build)
+│   ├── fonts/               # fontes woff2 (copiadas no build por scripts/sync-fonts.mjs)
 │   ├── scripts/main.js      # menu mobile, estado do header e cópia do IP
 │   ├── _headers             # CSP e cabeçalhos de segurança (Cloudflare Pages)
-│   ├── favicon.svg, apple-touch-icon.png, og-image.jpg, robots.txt
+│   ├── favicon.svg, robots.txt (og-image.jpg e apple-touch-icon.png são gerados no build)
 ├── scripts/
 │   ├── generate-brand-assets.mjs   # gera os SVGs da marca
 │   ├── generate-og.mjs             # gera og-image.jpg e apple-touch-icon.png
 │   ├── serve-dist.mjs              # servidor local com os mesmos headers de produção
 │   ├── screenshots.mjs             # capturas em vários viewports
 │   ├── perf-measure.mjs            # medição de carregamento com Chromium
+│   ├── sync-fonts.mjs              # copia as fontes dos pacotes npm para public/fonts
+│   ├── ensure-assets.mjs           # gera os ativos ausentes antes do build
 │   └── fetch-browser-deps.mjs      # bibliotecas do Chromium em ambiente sem root
 ├── src/
 │   ├── config/site.ts       # ⚙️ CONFIGURAÇÃO CENTRAL (edite aqui)
@@ -83,6 +85,8 @@ npm run brand      # regenera os SVGs da marca
 npm run perf       # mede carregamento local (requisições, KB, LCP, CLS)
 ```
 
+> Os ativos gerados não são versionados: as fontes são copiadas dos pacotes `@fontsource-variable` por `scripts/sync-fonts.mjs`, a ilustração do hero é gerada por `scripts/generate-brand-assets.mjs` e `og-image.jpg`/`apple-touch-icon.png` por `scripts/generate-og.mjs`. Tudo roda automaticamente antes de `npm run build` e `npm run dev` (`prebuild`/`predev`). Para gerar as imagens em uma máquina nova, rode `npx playwright install chromium` uma vez.
+>
 > Em ambientes sem root (como o sandbox do Freebuff), rode `node scripts/fetch-browser-deps.mjs` uma vez antes dos testes para baixar as bibliotecas do Chromium em `.deps/`. O `playwright.config.ts` já aponta `LD_LIBRARY_PATH` para essa pasta quando ela existe.
 
 ---
@@ -169,7 +173,7 @@ Os textos legais ficam em `src/pages/termos.astro`, `privacidade.astro`, `cookie
 
 - `site.url` em `src/config/site.ts` e `SITE_URL` em `astro.config.mjs` (e `public/robots.txt`) devem apontar para o mesmo endereço. Ao configurar um domínio próprio, atualize os três.
 - Títulos e descrições por página ficam no frontmatter de cada arquivo em `src/pages/`.
-- A imagem de compartilhamento é `public/og-image.jpg` (1200×630), gerada por `node scripts/generate-og.mjs`.
+- A imagem de compartilhamento é `public/og-image.jpg` (1200×630), gerada por `node scripts/generate-og.mjs` (recriada automaticamente no build se estiver ausente).
 
 ---
 

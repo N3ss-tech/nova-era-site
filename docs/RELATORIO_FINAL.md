@@ -43,7 +43,7 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 - **Astro 7.5.2 + TypeScript**, saída estática, sem framework de UI.
 - **CSS global único** (25,6 KB) com tokens; **JS vanilla** (4,2 KB) em `public/scripts/main.js` para permitir CSP `script-src 'self'` sem `unsafe-inline`.
 - **Fontes auto-hospedadas** em woff2 (69,7 KB no total), subset latino, `font-display: swap`.
-- **SVGs da marca gerados por script** (`scripts/generate-brand-assets.mjs`), reproduzíveis.
+- **Ativos derivados gerados no build:** fontes copiadas dos pacotes npm (`scripts/sync-fonts.mjs`), SVGs da marca (`scripts/generate-brand-assets.mjs`, com SVGO) e `og-image.jpg`/`apple-touch-icon.png` (`scripts/generate-og.mjs`). Nada disso é versionado; `prebuild`/`predev` recriam o que faltar (`scripts/ensure-assets.mjs`).
 - **Testes com fixture compartilhada** (`tests/fixtures.ts`) porque fechar o `BrowserContext` derruba o Chromium headless neste ambiente; fechar apenas a página é seguro.
 - **Servidor local com os mesmos headers de produção** (`scripts/serve-dist.mjs`) para testar CSP e cabeçalhos antes do deploy.
 - **Deploy por Direct Upload** com Wrangler (`wrangler@4`), sem integração Git no Cloudflare, para manter o custo R$ 0 e o controle da branch.
@@ -55,12 +55,12 @@ Tudo o que depende do site está pronto para o deploy; nada foi publicado ainda.
 
 | Verificação | Resultado |
 | --- | --- |
-| `npm run build` | 9 páginas geradas, `dist/` com 22 arquivos e 632 KB no total |
+| `npm run build` | 9 páginas geradas, `dist/` com 22 arquivos e 299 KB no total (tamanho real dos arquivos) |
 | `npx astro check` | 0 erros, 0 avisos, 3 dicas |
 
 ### Testes automatizados (`npm test`)
 
-**60 de 60 testes passaram** (44,0 s), incluindo:
+**60 de 60 testes passaram** (46,9 s), incluindo:
 
 - rotas, títulos, descrições, canônicas e Open Graph;
 - página inicial: painel de IP pendente (“Em breve”, botão desativado), nenhum IP fictício, cópia que não afirma sucesso sem copiar;
@@ -115,7 +115,7 @@ Capturas em 1366, 768 e 390 px (`.preview/*.png`, geradas por `scripts/screensho
 
 ## 8. Pendências do proprietário
 
-Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](CHECKLIST_PROPRIETARIO.md). Resumo:
+Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](docs/CHECKLIST_PROPRIETARIO.md). Resumo:
 
 - **Antes de divulgar o IP:** IP, porta (se diferente de 25565), confirmação da versão 1.20.1, status real, convite permanente do Discord, link direto de tickets (se houver).
 - **Antes de ativar a loja:** revisão das regras de monetização da Mojang/Microsoft, nome legal/CNPJ/endereço do responsável, e-mail de contato para compras, provedor de pagamento, checkout, forma de entrega, preços e benefícios finais, política de reembolso.
@@ -126,7 +126,7 @@ Lista completa em [`docs/CHECKLIST_PROPRIETARIO.md`](CHECKLIST_PROPRIETARIO.md).
 ## 9. Custos e limites
 
 - **Mensalidade:** R$ 0. Astro, Playwright, axe-core e fontes são gratuitos; Cloudflare Pages Free não cobra mensalidade.
-- **Limites oficiais do Cloudflare Pages Free (18/12/2026):** 500 builds/mês, 1 build simultâneo, 20.000 arquivos por site, 25 MiB por arquivo; a documentação do produto declara banda e requisições ilimitadas para arquivos estáticos. O site tem 22 arquivos e 632 KB.
+- **Limites oficiais do Cloudflare Pages Free (18/12/2026):** 500 builds/mês, 1 build simultâneo, 20.000 arquivos por site, 25 MiB por arquivo; a documentação do produto declara banda e requisições ilimitadas para arquivos estáticos. O site tem 22 arquivos e 299 KB.
 - **Domínio próprio:** não incluído; o endereço usa `*.pages.dev`.
 - **Loja:** não há custo hoje; quando houver pagamentos, o provedor pode cobrar taxas por transação.
 - **Serviços não usados:** Supabase, Sentry, Google Drive e WhatsApp não são necessários nesta versão e não foram integrados.
@@ -198,5 +198,5 @@ Depois de editar: `npm run build`, `npm test` e `npm run deploy`.
 3. Confirmar os dados do servidor (IP, porta, versão, status) e o convite permanente do Discord.
 4. Confirmar e-mail de contato e dados legais; revisar os documentos com apoio jurídico.
 5. Definir regras oficiais do servidor e publicá-las em `/regras`.
-6. Se a loja for ativada: revisar as regras da Mojang/Minecraft, escolher provedor de checkout, definir preços finais, entrega e reembolso, e testar uma compra real de ponta a ponta.
+6. Se a loja for ativada: revisar as regras da Mojang/Microsoft, escolher provedor de checkout, definir preços finais, entrega e reembolso, e testar uma compra real de ponta a ponta.
 7. Rodar Lighthouse em produção e, se desejado, configurar domínio próprio.
