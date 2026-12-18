@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getDiscordInvite, getContactEmail } from '../lib/site';
+
+const discord = getDiscordInvite();
+const email = getContactEmail();
+---
+
+<BaseLayout
+  title="Contato"
+  description="Fale com a Nova Era pelo Discord, no atendimento por tickets. E-mail e outros canais ainda estão pendentes de confirmação."
+  path="/contato"
+  current="contato"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span class="breadcrumb__sep" aria-hidden="true">/</span>
+        <span aria-current="page">Contato</span>
+      </nav>
+      <p class="section-label">Contato</p>
+      <h1 class="page-hero__title">Fale com a Nova Era.</h1>
+      <p class="page-hero__lead">
+        O atendimento acontece pelo Discord, por tickets. É por lá que a comunidade se organiza e que o
+        suporte é feito.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Canais de contato">
+    <div class="container">
+      <div class="contact-grid">
+        <article class="contact-card">
+          <span class="badge badge--available">Canal confirmado</span>
+          <h2>Discord</h2>
+          <p>
+            Entre no servidor de Discord da Nova Era e abra um ticket na área de suporte. É o caminho para
+            tirar dúvidas, relatar problemas e acompanhar a abertura do servidor.
+          </p>
+          <a class="btn btn--primary" href={discord} target="_blank" rel="noopener noreferrer">
+            Entrar no Discord
+            <Icon name="arrow-up-right" size={18} class="btn__icon" />
+            <span class="visually-hidden">(abre em nova aba)</span>
+          </a>
+        </article>
+
+        <article class="contact-card contact-card--pending">
+          <span class="badge badge--pending">Aguardando confirmação</span>
+          <h2>E-mail</h2>
+          {email ? (
+            <>
+              <p>Canal de e-mail confirmado para assuntos da Nova Era.</p>
+              <a class="btn btn--secondary" href={`mailto:${email}`}>
+                <Icon name="mail" size={18} class="btn__icon" />
+                Enviar e-mail
+              </a>
+            </>
+          ) : (
+            <p>
+              O e-mail de contato ainda não foi confirmado pelo proprietário e não é publicado aqui. Quando
+              for confirmado, ele aparece nesta página.
+            </p>
+          )}
+        </article>
+      </div>
+
+      <div class="notice notice--muted mt-5" role="note">
+        <p class="notice__title">Antes de pedir ajuda</p>
+        <p>
+          Nunca envie sua senha do Minecraft, códigos de acesso ou dados de cartão. A equipe da Nova Era não
+          pede esse tipo de informação. Não há prazo de resposta definido publicamente.
+        </p>
+      </div>
+
+      <div class="pending-box mt-4">
+        <p class="pending-box__title">Pendente de confirmação</p>
+        <p>
+          WhatsApp, e-mail e outros canais não são publicados sem confirmação expressa do proprietário. O
+          número de WhatsApp que existia na versão antiga do site não foi trazido para esta versão.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

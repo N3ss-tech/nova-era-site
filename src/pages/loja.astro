@@ -1,0 +1,217 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import {
+  formatProductPrice,
+  getDiscordInvite,
+  getProductCheckoutUrl,
+  getProductStatusLabel,
+  isProductPurchasable,
+} from '../lib/site';
+
+const discord = getDiscordInvite();
+const products = site.store.products;
+const featured = products.find((product) => product.featured) ?? products[0];
+const others = products.filter((product) => product.id !== featured.id);
+const anyPurchasable = products.some((product) => isProductPurchasable(product));
+const featuredCheckout = getProductCheckoutUrl(featured);
+---
+
+<BaseLayout
+  title="Loja"
+  description="Catálogo da loja da Nova Era em preparação: VIP, criação de clã, expansões e mensagem de entrada. Preços e condições ainda em confirmação."
+  path="/loja"
+  headerVariant="store"
+  current="loja"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Trilha de navegação">
+        <a href="/">Início</a>
+        <span class="breadcrumb__sep" aria-hidden="true">/</span>
+        <span aria-current="page">Loja</span>
+      </nav>
+      <p class="section-label">Loja Nova Era</p>
+      <h1 class="page-hero__title">A loja ainda está sendo preparada.</h1>
+      <p class="page-hero__lead">
+        Os produtos abaixo foram informados pelo responsável, mas preços, benefícios e condições ainda estão
+        em revisão. Nenhuma compra é processada neste site.
+      </p>
+      <div class="page-hero__meta">
+        <span class="badge badge--pending">Catálogo em preparação</span>
+        <span class="badge badge--unavailable">Checkout não conectado</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="store-section" aria-label="Catálogo em preparação">
+    <div class="container">
+      <div class="notice" role="note">
+        <p class="notice__title">Antes de qualquer compra</p>
+        <p>{site.store.notice}</p>
+        <p>
+          A Nova Era não é um produto oficial do Minecraft nem é aprovada ou associada à Mojang Studios ou à
+          Microsoft. A loja será operada pelo responsável do projeto; nome legal e canal de contato para
+          compras ainda precisam ser confirmados antes de qualquer venda.
+        </p>
+      </div>
+
+      <div class="store-products">
+        <!-- Produto em destaque -->
+        <article class="product-featured" aria-labelledby={`product-${featured.id}`}>
+          <div class="product-featured__main">
+            <div class="product-head">
+              <h2 class="product-name" id={`product-${featured.id}`}>{featured.name}</h2>
+              <span class:list={['badge', `badge--${featured.status}`]}>
+                {getProductStatusLabel(featured.status)}
+              </span>
+            </div>
+            <p class="product-summary">{featured.summary}</p>
+
+            <div class="product-price">
+              <span class="product-price__value">{formatProductPrice(featured.price)}</span>
+              {!featured.price.confirmed && <span class="badge badge--pending">Valor preliminar</span>}
+            </div>
+            {featured.price.note && <p class="product-price__note">{featured.price.note}</p>}
+
+            <div class="product-actions">
+              {featuredCheckout ? (
+                <a
+                  class="btn btn--primary"
+                  href={featuredCheckout}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Comprar no checkout externo
+                  <Icon name="external" size={18} class="btn__icon" />
+                  <span class="visually-hidden">(abre em nova aba)</span>
+                </a>
+              ) : (
+                <>
+                  <button class="btn btn--primary" type="button" disabled aria-describedby={`note-${featured.id}`}>
+                    Comprar — indisponível
+                  </button>
+                  <p class="product-actions__note" id={`note-${featured.id}`}>
+                    A compra será liberada quando o catálogo e o checkout forem confirmados.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {featured.benefits.length > 0 && (
+            <div class="product-featured__benefits">
+              <h3>Benefícios informados</h3>
+              <ul class="benefit-list">
+                {featured.benefits.map((benefit) => (
+                  <li>
+                    <Icon name="check" size={18} />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </article>
+
+        <!-- Demais produtos -->
+        <div class="product-list">
+          {others.map((product) => {
+            const checkoutUrl = getProductCheckoutUrl(product);
+            return (
+            <article class="product-row" aria-labelledby={`product-${product.id}`}>
+              <div class="product-row__info">
+                <div class="product-row__title">
+                  <h3 id={`product-${product.id}`}>{product.name}</h3>
+                  <span class:list={['badge', `badge--${product.status}`]}>
+                    {getProductStatusLabel(product.status)}
+                  </span>
+                </div>
+                <p class="product-row__summary">{product.summary}</p>
+              </div>
+              <div class="product-row__side">
+                <div class="product-row__price">
+                  <strong>{formatProductPrice(product.price)}</strong>
+                  <span>{product.price.note ?? 'Valor a confirmar.'}</span>
+                </div>
+                {checkoutUrl ? (
+                  <a
+                    class="btn btn--secondary btn--sm"
+                    href={checkoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Comprar
+                    <Icon name="external" size={16} class="btn__icon" />
+                    <span class="visually-hidden">(abre em nova aba)</span>
+                  </a>
+                ) : (
+                  <button
+                    class="btn btn--ghost btn--sm"
+                    type="button"
+                    disabled
+                    aria-describedby={`note-${product.id}`}
+                  >
+                    Comprar
+                  </button>
+                )}
+                {!checkoutUrl && (
+                  <span class="visually-hidden" id={`note-${product.id}`}>
+                    Compra indisponível: o checkout ainda não foi conectado.
+                  </span>
+                )}
+              </div>
+            </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="store-info">
+        <div class="store-info__item">
+          <h3>Nada é cobrado aqui</h3>
+          <p>
+            Este site é apenas informativo. Quando houver vendas, o pagamento acontecerá em um checkout
+            externo e seguro, indicado nesta página.
+          </p>
+        </div>
+        <div class="store-info__item">
+          <h3>Nunca pedimos sua senha</h3>
+          <p>
+            A Nova Era não solicita a senha da sua conta Minecraft nem dados de cartão. Não envie credenciais
+            em nenhum canal.
+          </p>
+        </div>
+        <div class="store-info__item">
+          <h3>Suporte pelo Discord</h3>
+          <p>
+            Dúvidas sobre produtos, entregas ou pagamentos serão atendidas por tickets no Discord da Nova Era.
+          </p>
+        </div>
+      </div>
+
+      <div class="notice notice--muted mt-5" role="note">
+        <p class="notice__title">Sobre produtos e regras do Minecraft</p>
+        <p>
+          Os produtos só serão liberados após a confirmação do responsável e a revisão das regras de
+          monetização da Mojang Studios e da Microsoft. Nenhuma vantagem será vendida enquanto houver dúvida
+          sobre compatibilidade. Veja também os <a href="/termos">Termos de Uso</a> e a <a href="/reembolso">Política de Reembolso e Cancelamento</a>.
+        </p>
+      </div>
+
+      {!anyPurchasable && (
+        <div class="empty-state__actions mt-4">
+          <a class="btn btn--secondary" href={discord} target="_blank" rel="noopener noreferrer">
+            Falar com o suporte no Discord
+            <Icon name="arrow-up-right" size={18} class="btn__icon" />
+          </a>
+          <a class="text-link" href="/">
+            Voltar ao site
+            <Icon name="arrow-left" size={16} />
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
