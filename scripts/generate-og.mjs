@@ -112,7 +112,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.goto(pathToFileURL(ogPath).href);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
-await page.screenshot({ path: resolve(publicDir, 'og-image.jpg'), type: 'jpeg', quality: 82 });
+await page.screenshot({ path: resolve(publicDir, 'og-image.jpg'), type: 'jpeg', quality: 62 });
 
 const iconPage = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
 await iconPage.goto(pathToFileURL(iconPath).href);

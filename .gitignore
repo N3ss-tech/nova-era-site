@@ -5,6 +5,12 @@ node_modules/
 dist/
 .astro/
 
+# ativos gerados (recriados no build por sync-fonts.mjs, generate-brand-assets.mjs e generate-og.mjs)
+public/fonts/
+public/brand/crown-hero.svg
+public/og-image.jpg
+public/apple-touch-icon.png
+
 # testes
 test-results/
 playwright-report/

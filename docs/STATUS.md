@@ -19,7 +19,8 @@
 - `src/config/site.ts` com todos os estados pendentes (IP, porta, versão, status, Discord permanente, e-mail, WhatsApp, loja, produtos, preços, dados legais).
 - Páginas: `/`, `/loja`, `/termos`, `/privacidade`, `/cookies`, `/reembolso`, `/contato`, `/regras`, `/404`.
 - `public/_headers` com CSP estrita e cabeçalhos de segurança; `robots.txt`; sitemap.
-- Scripts: `generate-brand-assets.mjs`, `generate-og.mjs`, `serve-dist.mjs`, `screenshots.mjs`, `perf-measure.mjs`, `fetch-browser-deps.mjs`, `deploy-cloudflare.sh`.
+- Scripts: `generate-brand-assets.mjs`, `generate-og.mjs`, `sync-fonts.mjs`, `ensure-assets.mjs`, `serve-dist.mjs`, `screenshots.mjs`, `perf-measure.mjs`, `fetch-browser-deps.mjs`, `deploy-cloudflare.sh`.
+- Ativos gerados (fontes, `crown-hero.svg`, `og-image.jpg`, `apple-touch-icon.png`) não são versionados: `prebuild`/`predev` os recriam automaticamente (`sync-fonts.mjs` + `ensure-assets.mjs`).
 - Workflow `.github/workflows/deploy-cloudflare.yml` e configuração de testes de produção `playwright.prod.config.ts`.
 - Testes: `tests/site.spec.ts`, `tests/a11y.spec.ts`, `tests/fixtures.ts`.
 

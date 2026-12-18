@@ -5,7 +5,9 @@
   "private": true,
   "description": "Website oficial da Nova Era — servidor de Minecraft Java semi-anárquico.",
   "scripts": {
+    "predev": "node scripts/sync-fonts.mjs && node scripts/ensure-assets.mjs",
     "dev": "astro dev --host 0.0.0.0 --port 3002",
+    "prebuild": "node scripts/sync-fonts.mjs && node scripts/ensure-assets.mjs",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 3002",
     "check": "astro check",
@@ -27,6 +29,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "svgo": "^4.1.0",
     "typescript": "^5.9.3"
   }
 }

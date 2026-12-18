@@ -23,7 +23,10 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm install --no-audit --no-fund
+
+      - name: Instalar Chromium (geração da imagem Open Graph)
+        run: npx playwright install --with-deps chromium
 
       - name: Compilar
         run: npm run build

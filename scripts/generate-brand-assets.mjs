@@ -7,6 +7,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optimize } from 'svgo';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = resolve(root, 'public');
@@ -215,6 +216,22 @@ function buildHeroSvg() {
 await mkdir(resolve(publicDir, 'brand'), { recursive: true });
 await writeFile(resolve(publicDir, 'brand/crown-mark.svg'), crownMarkSvg());
 await writeFile(resolve(publicDir, 'favicon.svg'), crownMarkSvg({ background: true }));
-await writeFile(resolve(publicDir, 'brand/crown-hero.svg'), buildHeroSvg());
+// A ilustração tem centenas de polígonos: o SVGO reduz o arquivo sem perda visível.
+const heroSvg = optimize(buildHeroSvg(), {
+  multipass: true,
+  floatPrecision: 1,
+  plugins: [
+    {
+      name: 'preset-default',
+      params: {
+        overrides: {
+          cleanupNumericValues: { floatPrecision: 1 },
+          convertPathData: { floatPrecision: 1 },
+        },
+      },
+    },
+  ],
+}).data;
+await writeFile(resolve(publicDir, 'brand/crown-hero.svg'), heroSvg);
 
 console.log('Ativos de marca gerados em public/.');
