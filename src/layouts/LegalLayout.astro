@@ -1,0 +1,75 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { site } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading?: string;
+  lead?: string;
+  /** Mostra o aviso padrão de documento em preparação. */
+  showPreparationNotice?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  heading = title,
+  lead,
+  showPreparationNotice = true,
+} = Astro.props;
+
+const legalLinks = [
+  { href: '/termos', label: 'Termos de Uso' },
+  { href: '/privacidade', label: 'Privacidade' },
+  { href: '/cookies', label: 'Cookies' },
+  { href: '/reembolso', label: 'Reembolso' },
+  { href: '/contato', label: 'Contato' },
+  { href: '/regras', label: 'Regras' },
+];
+---
+
+<BaseLayout title={title} description={description} path={path} current="legal">
+  <article class="legal-page">
+    <div class="container">
+      <header class="legal-header">
+        <nav class="breadcrumb" aria-label="Trilha de navegação">
+          <a href="/">Início</a>
+          <span class="breadcrumb__sep" aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <h1>{heading}</h1>
+        {lead && <p class="page-hero__lead">{lead}</p>}
+        <p class="legal-header__meta">Última atualização: {site.legal.lastUpdatedLabel}</p>
+
+        {showPreparationNotice && (
+          <div class="notice" role="note">
+            <p class="notice__title">Documento em preparação</p>
+            <p>
+              Este texto foi escrito para o funcionamento atual do site. Os pontos que dependem de confirmação
+              do responsável estão marcados como pendentes ao longo do documento. Ele não constitui parecer
+              jurídico e deve ser revisado antes da publicação definitiva da loja ou de mudanças na coleta de
+              dados.
+            </p>
+          </div>
+        )}
+      </header>
+
+      <div class="legal-body">
+        <slot />
+      </div>
+
+      <nav class="legal-footer-nav" aria-label="Outros documentos">
+        {legalLinks
+          .filter((link) => link.href !== path)
+          .map((link) => (
+            <a class="text-link" href={link.href}>
+              {link.label}
+            </a>
+          ))}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

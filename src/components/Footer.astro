@@ -1,0 +1,81 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getDiscordInvite, getSupportUrl } from '../lib/site';
+
+const discord = getDiscordInvite();
+const support = getSupportUrl();
+const year = 2026;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <Logo />
+        <p>Servidor de Minecraft Java semi-anárquico. Um mundo feito pelas escolhas de quem joga.</p>
+      </div>
+
+      <div class="site-footer__col">
+        <h2>Navegação</h2>
+        <ul>
+          <li><a href="/">Início</a></li>
+          <li><a href="/#servidor">O servidor</a></li>
+          <li><a href="/#como-comecar">Como começar</a></li>
+          <li>
+            <a href="/loja" target="_blank" rel="noopener noreferrer">
+              Loja
+              <Icon name="external" size={13} />
+              <span class="visually-hidden">(abre em nova aba)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2>Institucional</h2>
+        <ul>
+          <li><a href="/regras">Regras do servidor</a></li>
+          <li><a href="/termos">Termos de Uso</a></li>
+          <li><a href="/privacidade">Política de Privacidade</a></li>
+          <li><a href="/cookies">Política de Cookies</a></li>
+          <li><a href="/reembolso">Reembolso e Cancelamento</a></li>
+          <li><a href="/contato">Contato</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2>Comunidade</h2>
+        <ul>
+          <li>
+            <a href={discord} target="_blank" rel="noopener noreferrer">
+              Entrar no Discord
+              <Icon name="external" size={13} />
+              <span class="visually-hidden">(abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <a href={support} target="_blank" rel="noopener noreferrer">
+              Suporte por tickets
+              <Icon name="external" size={13} />
+              <span class="visually-hidden">(abre em nova aba)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__disclaimer" role="note">
+      <p>
+        <strong>Aviso de não afiliação:</strong> a Nova Era não é um produto oficial do Minecraft. Não é
+        aprovada, patrocinada ou associada à Mojang Studios ou à Microsoft. Minecraft é uma marca registrada
+        da Mojang Studios.
+      </p>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} Nova Era. Projeto independente, feito pela comunidade.</p>
+      <p>Feito em blocos, com calma.</p>
+    </div>
+  </div>
+</footer>

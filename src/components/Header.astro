@@ -1,0 +1,91 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getDiscordInvite } from '../lib/site';
+
+interface Props {
+  variant?: 'site' | 'store';
+  current?: string;
+}
+
+const { variant = 'site', current = '' } = Astro.props;
+const discord = getDiscordInvite();
+
+const siteLinks = [
+  { href: '/#servidor', label: 'O servidor', key: 'servidor' },
+  { href: '/#como-comecar', label: 'Como começar', key: 'como-comecar' },
+  { href: '/#perguntas', label: 'Perguntas', key: 'perguntas' },
+];
+
+const storeLinks = [
+  { href: '/', label: 'Voltar ao site', key: 'inicio', icon: 'arrow-left' as const },
+  { href: '/regras', label: 'Regras', key: 'regras' },
+  { href: '/contato', label: 'Contato', key: 'contato' },
+];
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <Logo />
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Abrir menu"
+      data-menu-toggle
+    >
+      <Icon name="menu" class="menu-toggle__open" />
+      <Icon name="close" class="menu-toggle__close" />
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Navegação principal" data-open="false" data-site-nav>
+      {variant === 'site' ? (
+        <>
+          {siteLinks.map((link) => (
+            <a
+              class="site-nav__link"
+              href={link.href}
+              aria-current={current === link.key ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            class="site-nav__link"
+            href="/loja"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-current={current === 'loja' ? 'page' : undefined}
+          >
+            Loja
+            <Icon name="external" size={14} />
+            <span class="visually-hidden">(abre em nova aba)</span>
+          </a>
+          <a class="btn btn--primary btn--sm site-nav__cta" href={discord} target="_blank" rel="noopener noreferrer">
+            Entrar no Discord
+            <Icon name="arrow-up-right" size={16} class="btn__icon" />
+          </a>
+        </>
+      ) : (
+        <>
+          {storeLinks.map((link) => (
+            <a
+              class="site-nav__link"
+              href={link.href}
+              aria-current={current === link.key ? 'page' : undefined}
+            >
+              {link.icon && <Icon name={link.icon} size={15} />}
+              {link.label}
+            </a>
+          ))}
+          <a class="btn btn--primary btn--sm site-nav__cta" href={discord} target="_blank" rel="noopener noreferrer">
+            Suporte no Discord
+            <Icon name="arrow-up-right" size={16} class="btn__icon" />
+          </a>
+        </>
+      )}
+    </nav>
+  </div>
+</header>

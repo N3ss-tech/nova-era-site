@@ -1,0 +1,26 @@
+# dependências
+node_modules/
+
+# build
+dist/
+.astro/
+
+# testes
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# ambiente e sistema
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+.deps/
+.preview/
+chrome-err.log

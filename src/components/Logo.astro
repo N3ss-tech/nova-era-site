@@ -1,0 +1,33 @@
+---
+/**
+ * Marca da Nova Era: coroa em degraus de voxel + nome.
+ * A coroa é um SVG inline para não gerar requisição extra e herdar a cor.
+ */
+interface Props {
+  withName?: boolean;
+  class?: string;
+  href?: string;
+}
+
+const { withName = true, class: className, href = '/' } = Astro.props;
+---
+
+<a class:list={['brand', className]} href={href} aria-label={withName ? undefined : 'Nova Era — página inicial'}>
+  <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ne-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F6D98A"></stop>
+        <stop offset="0.55" stop-color="#E2B455"></stop>
+        <stop offset="1" stop-color="#B9852F"></stop>
+      </linearGradient>
+    </defs>
+    <path d="M5 26V8h4v6h4v1h1V5h4v10h1v-1h4V8h4v18Z" fill="url(#ne-gold)"></path>
+    <path d="M5 8h4v1.5H5zM14 5h4v1.5h-4zM23 8h4v1.5h-4z" fill="#FFEFC2"></path>
+    <rect x="5" y="21" width="22" height="5" fill="#8A5F1E"></rect>
+    <rect x="5" y="21" width="22" height="1.2" fill="#E2B455"></rect>
+    <rect x="9" y="22.8" width="2.4" height="2.4" fill="#0C0C0E"></rect>
+    <rect x="14.8" y="22.8" width="2.4" height="2.4" fill="#F7F3EA"></rect>
+    <rect x="20.6" y="22.8" width="2.4" height="2.4" fill="#0C0C0E"></rect>
+  </svg>
+  {withName && <span class="brand__name">NOVA <em>ERA</em></span>}
+</a>
